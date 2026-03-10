@@ -11,9 +11,9 @@ const placeholderImage = "/img/news-placeholder.svg";
 
 <template>
   <article
-    class="group rounded-xl border border-border bg-surface overflow-hidden hover:shadow-sm transition-all hover:-translate-y-[1px]"
+    class="group h-full flex flex-col rounded-xl border border-border bg-surface overflow-hidden hover:shadow-sm transition-all hover:-translate-y-[1px]"
   >
-    <NuxtLink :to="`/news/${a.article_id}`" class="block">
+    <NuxtLink :to="`/news/${a.article_id}`" class="flex h-full flex-col">
       <div class="aspect-[16/9] bg-muted/20 overflow-hidden">
         <img
           :src="a.image_url || placeholderImage"
@@ -23,7 +23,7 @@ const placeholderImage = "/img/news-placeholder.svg";
         />
       </div>
 
-      <div class="p-5">
+      <div class="flex flex-1 flex-col p-5">
         <div class="flex items-center justify-between gap-4">
           <div class="flex items-center gap-2 text-xs text-muted">
             <span
@@ -45,7 +45,7 @@ const placeholderImage = "/img/news-placeholder.svg";
         </div>
 
         <h2
-          class="mt-3 text-lg font-semibold leading-snug text-on-surface group-hover:text-primary line-clamp-3 rounded-md -mx-1.5 px-1.5 py-0.5 transition-colors group-hover:bg-primary/5 dark:group-hover:bg-primary/10"
+          class="mt-3 flex-1 text-lg font-semibold leading-snug text-on-surface group-hover:text-primary line-clamp-3 rounded-md -mx-1.5 px-1.5 py-0.5 transition-colors group-hover:bg-primary/5 dark:group-hover:bg-primary/10"
         >
           {{ a.title }}
         </h2>

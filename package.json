@@ -27,6 +27,7 @@
   "devDependencies": {
     "@nuxtjs/tailwindcss": "^6.12.2",
     "@pinia/nuxt": "^0.5.3",
+    "@types/node": "^25.4.0",
     "typescript": "^5.6.3",
     "vitest": "^4.0.18",
     "vue-tsc": "^2.1.10"

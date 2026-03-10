@@ -11,6 +11,7 @@ import {
   ChevronDownIcon,
   CalendarDaysIcon,
   MagnifyingGlassIcon,
+  XMarkIcon,
 } from "@heroicons/vue/24/outline";
 
 const props = defineProps<{
@@ -52,6 +53,7 @@ const categories: Array<{ id: string; label: string }> = [
 const searchOpen = ref(false);
 const searchContainer = ref<HTMLElement | null>(null);
 const searchInputEl = ref<HTMLInputElement | null>(null);
+
 const dateRange = ref<{ start: Date | null; end: Date | null }>({
   start: props.from ? new Date(`${props.from}T00:00:00`) : null,
   end: props.to ? new Date(`${props.to}T00:00:00`) : null,
@@ -64,14 +66,32 @@ watch(
   },
 );
 
-watch(
-  () => [props.from, props.to] as const,
-  ([from, to]) => {
-    dateRange.value = {
-      start: from ? new Date(`${from}T00:00:00`) : null,
-      end: to ? new Date(`${to}T00:00:00`) : null,
-    };
-  },
+const customPresetLabel = computed(() => {
+  if (props.preset !== "custom") return "Custom date";
+
+  const format = (value: string | null) => {
+    if (!value) return "";
+    const d = new Date(`${value}T00:00:00`);
+    if (Number.isNaN(d.getTime())) return value;
+    return d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  };
+
+  const from = props.from;
+  const to = props.to;
+
+  if (from && to && from !== to) {
+    return `${format(from)} – ${format(to)}`;
+  }
+
+  const single = format(from || to);
+  return single || "Custom date";
+});
+
+const hasActiveDateFilters = computed(
+  () =>
+    props.preset !== "any" ||
+    (!!props.from && props.from.length > 0) ||
+    (!!props.to && props.to.length > 0),
 );
 
 function openSearch() {
@@ -92,6 +112,15 @@ function handleSearchInput(event: Event) {
   emit("update:q", value);
 }
 
+function handlePresetChange(value: DatePreset) {
+  emit("update:preset", value);
+  inlineCalendarOpen.value = value === "custom";
+  if (value !== "custom") {
+    // For non-custom presets, apply immediately
+    emit("apply");
+  }
+}
+
 function applyRangeToFilters() {
   const start = dateRange.value.start;
   const end = dateRange.value.end;
@@ -104,6 +133,20 @@ function applyRangeToFilters() {
 
   emit("update:from", toIso(start));
   emit("update:to", toIso(end));
+}
+
+function clearCategory() {
+  emit("update:category", "");
+  emit("apply");
+}
+
+function clearDateFilters() {
+  dateRange.value = { start: null, end: null };
+  emit("update:preset", "any");
+  emit("update:from", null);
+  emit("update:to", null);
+  inlineCalendarOpen.value = false;
+  emit("apply");
 }
 
 function handleDocumentClick(event: MouseEvent) {
@@ -172,10 +215,16 @@ onBeforeUnmount(() => {
         <div
           class="flex flex-col w-full gap-3 sm:flex-row sm:items-center sm:gap-4 sm:justify-end sm:w-auto"
         >
+          <!-- Category filter with inline clear icon -->
           <div class="w-full sm:w-56">
             <Listbox
               :model-value="props.category"
-              @update:model-value="(v) => emit('update:category', v)"
+              @update:model-value="
+                (v: string) => {
+                  emit('update:category', v);
+                  emit('apply');
+                }
+              "
             >
               <div class="relative">
                 <ListboxButton
@@ -187,7 +236,17 @@ onBeforeUnmount(() => {
                       "All categories"
                     }}
                   </span>
+                  <button
+                    v-if="props.category"
+                    type="button"
+                    class="absolute inline-flex items-center justify-center w-5 h-5 -translate-y-1/2 rounded-full right-3 top-1/2 text-muted hover:text-on-surface hover:bg-muted/10"
+                    title="Clear category"
+                    @click.stop="clearCategory"
+                  >
+                    <XMarkIcon class="w-3 h-3" />
+                  </button>
                   <ChevronDownIcon
+                    v-else
                     class="absolute w-5 h-5 -translate-y-1/2 right-3 top-1/2 text-muted"
                     aria-hidden="true"
                   />
@@ -234,25 +293,40 @@ onBeforeUnmount(() => {
               </div>
             </Listbox>
           </div>
-          <div class="relative w-full sm:w-64">
+
+          <!-- Date preset filter with inline clear icon -->
+          <div class="w-full sm:w-64">
             <Listbox
               :model-value="props.preset"
-              @update:model-value="(v) => emit('update:preset', v)"
+              @update:model-value="(v: DatePreset) => handlePresetChange(v)"
             >
               <div class="relative">
                 <ListboxButton
                   class="flex items-center w-full px-3 py-2 text-sm text-left transition border rounded-lg border-border bg-surface text-on-surface hover:bg-muted/10 focus:outline-none focus:ring-2 focus:ring-primary"
+                  @click="inlineCalendarOpen = false"
                 >
                   <span class="inline-flex items-center gap-2">
                     <CalendarDaysIcon class="w-5 h-5 text-muted" />
                     <span class="block truncate">
                       {{
-                        presets.find((p) => p.id === props.preset)?.label ??
-                        "Select Date"
+                        props.preset === "custom"
+                          ? customPresetLabel
+                          : (presets.find((p) => p.id === props.preset)
+                              ?.label ?? "Select Date")
                       }}
                     </span>
                   </span>
+                  <button
+                    v-if="hasActiveDateFilters"
+                    type="button"
+                    class="absolute inline-flex items-center justify-center w-5 h-5 -translate-y-1/2 rounded-full right-3 top-1/2 text-muted hover:text-on-surface hover:bg-muted/10"
+                    title="Clear date filters"
+                    @click.stop="clearDateFilters"
+                  >
+                    <XMarkIcon class="w-3 h-3" />
+                  </button>
                   <ChevronDownIcon
+                    v-else
                     class="absolute w-5 h-5 -translate-y-1/2 right-3 top-1/2 text-muted"
                     aria-hidden="true"
                   />
@@ -299,14 +373,6 @@ onBeforeUnmount(() => {
               </div>
             </Listbox>
           </div>
-
-          <AppButton
-            variant="primary"
-            class="w-full sm:w-auto transition-all hover:-translate-y-[1px] hover:shadow-sm active:translate-y-0 sm:ml-1"
-            @click="emit('apply')"
-          >
-            Apply
-          </AppButton>
         </div>
       </div>
     </div>
@@ -330,9 +396,15 @@ onBeforeUnmount(() => {
             :columns="1"
             color="blue"
             class="w-full"
+            @dayclick="
+              (_payload: unknown, event?: Event) => {
+                (event?.target as HTMLElement | undefined)?.blur();
+              }
+            "
             @update:model-value="
               applyRangeToFilters();
               inlineCalendarOpen = false;
+              emit('apply');
             "
           />
         </div>

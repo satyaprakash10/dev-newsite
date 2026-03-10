@@ -20,24 +20,28 @@ const {
 // Fetch list for current /news route (SSR-friendly)
 await news.fetchListForCurrentRoute(route.query as Record<string, unknown>);
 
-function applyFilters() {
-  router.push({
+async function applyFilters() {
+  const query = {
+    page: 1,
+    q: filters.value.q || undefined,
+    category: filters.value.category || undefined,
+    preset: filters.value.preset !== "any" ? filters.value.preset : undefined,
+    from:
+      filters.value.preset === "custom"
+        ? (filters.value.from ?? undefined)
+        : undefined,
+    to:
+      filters.value.preset === "custom"
+        ? (filters.value.to ?? undefined)
+        : undefined,
+  };
+
+  await router.push({
     path: "/news",
-    query: {
-      page: 1,
-      q: filters.value.q || undefined,
-      category: filters.value.category || undefined,
-      preset: filters.value.preset !== "any" ? filters.value.preset : undefined,
-      from:
-        filters.value.preset === "custom"
-          ? (filters.value.from ?? undefined)
-          : undefined,
-      to:
-        filters.value.preset === "custom"
-          ? (filters.value.to ?? undefined)
-          : undefined,
-    },
+    query,
   });
+
+  await news.fetchListForCurrentRoute(query as Record<string, unknown>);
 }
 
 watch(
