@@ -17,6 +17,12 @@ export interface NewsArticle {
   source_url?: string | null
   country?: string[]
   category?: string[]
+  /** URL to video content (e.g. YouTube); when present, show video in modal */
+  video_url?: string | null
+  /** Keywords/topics for this article (array or comma-separated string from API) */
+  keywords?: string[] | string | null
+  /** Raw content when provided by API */
+  content?: string | null
 }
 
 /** List response from NewsData.io latest endpoint */

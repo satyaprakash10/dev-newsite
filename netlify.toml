@@ -1,0 +1,7 @@
+# Netlify config for Nuxt 3 SSR (nitro.preset: 'netlify' in nuxt.config.ts)
+[build]
+  command = "npm run build"
+  publish = ".output/public"
+
+[build.environment]
+  NODE_VERSION = "20"

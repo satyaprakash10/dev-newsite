@@ -282,3 +282,7 @@ Unit tests for the news API service live in `tests/services/newsApi.test.ts` (Vi
 
 - Run once: `npm run test`
 - Watch mode: `npm run test:watch`
+
+## Deploy to Netlify
+
+See **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)** for: pre-deploy checklist, Netlify build/publish settings, app overview, latest features, and **API caching** (TTL, stale fallback, how to maintain and improve API calls). Use `NUXT_NEWS_API_KEY` in Netlify env (server-only).

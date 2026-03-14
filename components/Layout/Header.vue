@@ -34,8 +34,12 @@ onBeforeUnmount(() => {
 
 <template>
   <header
-    class="sticky top-0 z-50 border-b border-border transition-colors duration-300 bg-surface/90 dark:bg-slate-950/90 text-on-surface backdrop-blur"
-    :class="[isScrolled ? 'shadow-sm' : 'shadow-none']"
+    class="sticky top-0 z-[100] w-full border-b text-on-surface backdrop-blur-md transition-[background-color,border-color,box-shadow] duration-300 ease-out"
+    :class="[
+      isScrolled
+        ? 'border-border bg-surface/98 dark:bg-slate-950/98 shadow-md'
+        : 'border-border/40 bg-surface/90 dark:bg-slate-950/90 shadow-none',
+    ]"
   >
     <div
       ref="navRef"

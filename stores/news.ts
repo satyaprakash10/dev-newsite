@@ -210,10 +210,22 @@ export const useNewsStore = defineStore('news', () => {
     viewCookie.value = mode
   }
 
+  function resetFilters() {
+    filters.value = {
+      q: '',
+      category: '',
+      preset: 'any',
+      from: null,
+      to: null,
+    }
+    page.value = 1
+  }
+
   return {
     viewMode,
     setViewMode,
     filters,
+    resetFilters,
     page,
     articles,
     filteredArticles,

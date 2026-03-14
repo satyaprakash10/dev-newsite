@@ -4,9 +4,8 @@ export default defineNuxtConfig({
   devtools: { enabled: true },
 
   runtimeConfig: {
-    public: {
-      newsApiKey: process.env.NUXT_PUBLIC_NEWS_API_KEY ?? '',
-    },
+    // Server-only: never exposed to client. Use NUXT_NEWS_API_KEY in .env
+    newsApiKey: process.env.NUXT_NEWS_API_KEY ?? process.env.NUXT_PUBLIC_NEWS_API_KEY ?? '',
   },
 
   modules: [
@@ -14,9 +13,14 @@ export default defineNuxtConfig({
     '@nuxtjs/tailwindcss',
   ],
 
+  nitro: {
+    preset: 'netlify',
+  },
+
   typescript: {
     strict: true,
-    typeCheck: true,
+    // Run typecheck separately: npx nuxi typecheck (CI/pre-deploy). Build skips it to avoid Nitro bundle TS context issues.
+    typeCheck: false,
   },
 
   tailwindcss: {

@@ -58,6 +58,16 @@ const dateRange = ref<{ start: Date | null; end: Date | null }>({
   start: props.from ? new Date(`${props.from}T00:00:00`) : null,
   end: props.to ? new Date(`${props.to}T00:00:00`) : null,
 });
+
+watch(
+  () => [props.from, props.to],
+  ([from, to]) => {
+    dateRange.value = {
+      start: from ? new Date(`${from}T00:00:00`) : null,
+      end: to ? new Date(`${to}T00:00:00`) : null,
+    };
+  },
+);
 const inlineCalendarOpen = ref(false);
 watch(
   () => props.preset,
@@ -127,8 +137,10 @@ function applyRangeToFilters() {
 
   const toIso = (d: Date | null): string | null => {
     if (!d || Number.isNaN(d.getTime())) return null;
-    const iso = d.toISOString();
-    return iso.slice(0, 10);
+    const year = d.getFullYear();
+    const month = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${year}-${month}-${day}`;
   };
 
   emit("update:from", toIso(start));
@@ -149,11 +161,18 @@ function clearDateFilters() {
   emit("apply");
 }
 
+const dateFilterWrapper = ref<HTMLElement | null>(null);
+
 function handleDocumentClick(event: MouseEvent) {
   const target = event.target as Node | null;
-  if (!target || !searchOpen.value) return;
-  if (searchContainer.value && !searchContainer.value.contains(target)) {
+  if (!target) return;
+
+  if (searchOpen.value && searchContainer.value && !searchContainer.value.contains(target)) {
     closeSearch();
+  }
+
+  if (inlineCalendarOpen.value && dateFilterWrapper.value && !dateFilterWrapper.value.contains(target)) {
+    inlineCalendarOpen.value = false;
   }
 }
 
@@ -294,8 +313,8 @@ onBeforeUnmount(() => {
             </Listbox>
           </div>
 
-          <!-- Date preset filter with inline clear icon -->
-          <div class="w-full sm:w-64">
+          <!-- Date preset filter + calendar wrapper (for outside-click close) -->
+          <div ref="dateFilterWrapper" class="relative w-full sm:w-64">
             <Listbox
               :model-value="props.preset"
               @update:model-value="(v: DatePreset) => handlePresetChange(v)"
@@ -372,13 +391,9 @@ onBeforeUnmount(() => {
                 </TransitionRoot>
               </div>
             </Listbox>
-          </div>
-        </div>
-      </div>
-    </div>
 
-    <!-- Inline custom-date calendar: dropdown under the preset button, no overlay -->
-    <div class="relative mt-1">
+    <!-- Inline custom-date calendar: client-only so VDatePicker (v-calendar) is available after plugin runs -->
+    <ClientOnly>
       <TransitionRoot
         appear
         :show="inlineCalendarOpen && props.preset === 'custom'"
@@ -389,7 +404,7 @@ onBeforeUnmount(() => {
         leave-from="opacity-100 translate-y-0"
         leave-to="opacity-0 translate-y-1"
       >
-        <div class="absolute right-0 z-40 mt-1">
+        <div class="absolute left-0 right-0 top-full z-50 mt-2 rounded-xl border border-border bg-surface shadow-xl sm:left-auto sm:right-0 sm:w-max">
           <VDatePicker
             v-model="dateRange"
             is-range
@@ -409,6 +424,13 @@ onBeforeUnmount(() => {
           />
         </div>
       </TransitionRoot>
+      <template #fallback>
+        <div v-if="inlineCalendarOpen && props.preset === 'custom'" class="absolute left-0 right-0 top-full z-50 mt-2 rounded-xl border border-border bg-surface p-4 sm:left-auto sm:right-0 sm:w-max">Loading date picker…</div>
+      </template>
+    </ClientOnly>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </template>
