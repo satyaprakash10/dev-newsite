@@ -25,7 +25,7 @@ Short reference for production deploy (Netlify), app overview, and API cache mai
 - **Environment:** In Netlify dashboard → Site → Environment variables, add:
   - `NUXT_NEWS_API_KEY` = your NewsData.io API key (sensitive; do not use `NUXT_PUBLIC_*` for the key)
 
-No hardcoded secrets; the key is read from `runtimeConfig.newsApiKey` (server-only).
+No hardcoded secrets; the key is read from `runtimeConfig.newsApiKey` (server-only). Optional: set `NUXT_APP_BASE_URL` if the app is served from a subpath.
 
 ---
 

@@ -2,10 +2,6 @@
   "name": "news-website",
   "private": true,
   "type": "module",
-  "imports": {
-    "#app-manifest": "./internal/nuxt/app-manifest.mjs",
-    "#internal/nuxt/paths": "./internal/nuxt/paths.mjs"
-  },
   "scripts": {
     "build": "nuxt build",
     "dev": "nuxt dev",
